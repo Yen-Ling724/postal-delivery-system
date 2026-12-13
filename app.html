@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>展示中｜掛號郵件預約投遞系統</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✉️</text></svg>">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="app">
+  <header class="topbar">
+    <a class="brand" href="index.html">✉️ 掛號郵件預約投遞</a>
+    <nav class="views">
+      <a data-view="all">全部</a>
+      <a data-view="post">郵局</a>
+      <a data-view="recipient">收件人</a>
+      <a data-view="carrier">郵差</a>
+      <a data-view="stats">成效</a>
+    </nav>
+    <div class="meta">
+      <span id="clock" class="clock-pill">模擬時間 --:--</span>
+      <span class="room">場景 <b id="room"></b></span>
+      <button id="copy" class="btn small">複製收件人連結</button>
+    </div>
+  </header>
+  <div id="error" class="error" hidden></div>
+  <main id="main"><p class="loading">連線中…</p></main>
+  <footer class="foot">個人作品集原型，<b>非中華郵政官方服務</b>。郵件、收件人與地址皆為虛構；週六營業郵局取自<a href="https://www.post.gov.tw/post/internet/I_location/index.jsp?ID=190103" target="_blank" rel="noopener">中華郵政官網</a>（115/12/01）。</footer>
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

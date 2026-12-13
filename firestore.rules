@@ -1,0 +1,47 @@
+rules_version = '2';
+
+// 掛號郵件預約投遞系統（作品集示範）的 Firestore 安全規則
+// 使用方式：Firebase 控制台 → Firestore Database → 規則 → 貼上全部內容 → 發布
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function validRoom(roomId) { return roomId.matches('^[A-Z0-9]{4,12}$'); }
+
+    // 每個展示場景一份資料：rooms/{場景代碼}
+    match /rooms/{roomId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && validRoom(roomId)
+        && request.resource.data.keys().hasOnly(['phase', 'simMin', 'day', 'simReplied', 'createdAt'])
+        && request.resource.data.phase in ['sorted', 'notified', 'dispatched', 'done']
+        && request.resource.data.simMin is int;
+
+      // 郵件
+      match /mails/{mailId} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && validRoom(roomId)
+          && mailId.matches('^m[0-9]{2}$')
+          && request.resource.data.keys().hasOnly(['no', 'route', 'name', 'addr', 'type', 'sender', 'atHome', 'sim', 'owner',
+                                                   'status', 'choice', 'info', 'result', 'deadline', 'updatedAt'])
+          && request.resource.data.status in ['sorted', 'notified', 'held', 'out', 'delivered', 'notice']
+          && (request.resource.data.choice == null
+              || request.resource.data.choice in ['home', 'proxy', 'ibox', 'reschedule', 'saturday']);
+      }
+
+      // 作業紀錄（只能新增；重設情境時可刪除）
+      match /events/{eventId} {
+        allow read: if signedIn();
+        allow create: if signedIn() && validRoom(roomId)
+          && request.resource.data.keys().hasOnly(['t', 'who', 'text', 'at'])
+          && request.resource.data.text is string && request.resource.data.text.size() < 300
+          && request.resource.data.who is string && request.resource.data.who.size() < 20;
+        allow delete: if signedIn();
+      }
+    }
+
+    // 其他路徑一律拒絕
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

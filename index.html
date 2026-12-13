@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>掛號郵件預約投遞系統｜作品集原型</title>
+  <meta name="description" content="讓收件人在掛號投遞前收到通知，自己選擇在家簽收、授權代收、改投 i郵箱、改日再送或週六到郵局領取。">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✉️</text></svg>">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="landing">
+  <main class="hero">
+    <p class="eyebrow">作品集原型・非中華郵政官方服務</p>
+    <h1>掛號郵件<br>預約投遞系統</h1>
+    <p class="lead">上班時間不在家，掛號就收不到：郵差白跑一趟，收件人還得請假去郵局。<br>這套系統在郵件<b>出發前</b>先通知收件人，讓收件人自己選擇怎麼收。</p>
+
+    <div class="start">
+      <button id="start" class="btn primary lg">開始展示</button>
+      <form id="join" class="join">
+        <input id="code" maxlength="6" placeholder="輸入場景代碼" autocomplete="off" aria-label="場景代碼">
+        <button class="btn">加入</button>
+      </form>
+      <p class="small muted">每次展示會建立一個獨立場景，四個畫面同步更新。可以用手機開「收件人」畫面，電腦開「郵差」畫面。</p>
+    </div>
+
+    <section class="why">
+      <h2>為什麼需要它</h2>
+      <ul class="facts">
+        <li><b>15 天</b><span>掛號投遞不到就轉招領，15 天內沒領就退回寄件人</span><a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0050021" target="_blank" rel="noopener">郵件處理規則第 50 條</a></li>
+        <li><b>停辦</b><span>國內掛號夜間投遞自 2026 年起停辦，上班族更難收到掛號</span><a href="https://udn.com/news/story/7266/8958968" target="_blank" rel="noopener">聯合報</a></li>
+        <li><b>8.3%</b><span>日本宅配再配達率（2025 年 10 月），政府定期調查並訂定改善目標</span><a href="https://www.mlit.go.jp/seisakutokatsu/freight/re_delivery_research.html" target="_blank" rel="noopener">日本國土交通省</a></li>
+        <li><b>274 間</b><span>全台週六有營業的郵局，可以成為平日不便領件者的選擇</span><a href="https://www.post.gov.tw/post/internet/I_location/index.jsp?ID=190103" target="_blank" rel="noopener">中華郵政</a></li>
+      </ul>
+    </section>
+
+    <section class="how">
+      <h2>收件人可以選擇</h2>
+      <ol class="options">
+        <li>🏠 <b>在家簽收</b><span>依預計時段送達</span></li>
+        <li>🤝 <b>授權代收</b><span>管理員或家人憑取件碼代收</span></li>
+        <li>📦 <b>改投 i郵箱</b><span>24 小時自取</span></li>
+        <li>📅 <b>改日再送</b><span>選擇日期與時段</span></li>
+        <li>🏤 <b>週六郵局領取</b><span>推薦附近週六營業郵局</span></li>
+      </ol>
+      <p class="small muted">防詐設計：所有操作都在聊天畫面內按按鈕完成，<b>不要求</b>撥打電話、掃描 QR code、點擊外部連結或付款（參考<a href="https://www.post.gov.tw/post/internet/Anti-Fraud/" target="_blank" rel="noopener">中華郵政防制詐騙專區</a>）。</p>
+    </section>
+  </main>
+  <footer class="foot">個人作品集原型，非中華郵政官方服務。所有郵件、收件人、地址皆為虛構。</footer>
+
+  <script type="module">
+    import { ready } from "./assets/js/firebase.js";
+    import { seedRoom, newRoomId, dayStr } from "./assets/js/scenario.js";
+    const go = code => location.href = `app.html?room=${code}`;
+    document.getElementById("start").addEventListener("click", async e => {
+      const btn = e.currentTarget; btn.disabled = true; btn.textContent = "建立中…";
+      try {
+        await ready();
+        const id = newRoomId();
+        await seedRoom(id, dayStr(new Date()));
+        go(id);
+      } catch (err) {
+        console.error(err);
+        btn.disabled = false; btn.textContent = "開始展示";
+        alert("無法建立場景：" + (err.code || err.message) + "\n請確認 Firebase 已啟用匿名登入並發布安全規則。");
+      }
+    });
+    document.getElementById("join").addEventListener("submit", e => {
+      e.preventDefault();
+      const c = document.getElementById("code").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (c) go(c);
+    });
+  </script>
+</body>
+</html>
